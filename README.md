@@ -11,8 +11,9 @@ apply to. So I built this instead.
 It reads those careers pages daily, throws out the 98% that don't fit, and
 publishes what's left as one filterable page.
 
-<!-- Add your live URL here once deployed, plus a screenshot: -->
-<!-- **Live board:** https://texas-openings.onrender.com -->
+https://texas-openings.onrender.com
+<img width="1103" height="793" alt="Screenshot 2026-08-28 at 11 25 10 PM" src="https://github.com/user-attachments/assets/d2691cc0-04d3-490d-9590-c42e94cf1e15" />
+
 
 ## Why not just use LinkedIn
 
