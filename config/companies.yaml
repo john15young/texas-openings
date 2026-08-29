@@ -1,0 +1,187 @@
+# ---------------------------------------------------------------------------
+# Company list.
+#
+# Entries in the ACTIVE section below were checked against the live board and
+# were returning jobs when this file was written. Entries in the UNVERIFIED
+# section at the bottom are `enabled: false` — they are plausible but were not
+# confirmed, so they stay out of your way until you fix and enable them.
+#
+#   python scripts/validate_boards.py --fix     # re-check everything
+#
+# Fields
+#   name      display name
+#   slug      stable internal id (never reuse across companies)
+#   industry  sports | entertainment | retail | consulting | ai | corporate | energy
+#   source    greenhouse | lever | ashby | smartrecruiters | workday | oracle |
+#             teamworkonline
+#   token     board slug (greenhouse/lever/ashby/smartrecruiters)
+#   host/tenant/site  Workday only - see src/sources/workday.py
+#   enabled   set false to skip without deleting
+# ---------------------------------------------------------------------------
+
+settings:
+  families:
+    - Business Intelligence
+    - Data & Analytics
+    - Strategy
+    - AI / ML
+    # - Data Engineering      # uncomment to include
+  purge_closed_after_days: 45
+  site_title: "Texas Openings"
+  site_subtitle: >-
+    Entry-level business intelligence, analytics, strategy, and AI roles in
+    Dallas–Fort Worth, Austin, and Houston — across sports, entertainment,
+    retail, consulting, energy, and Texas corporate HQs.
+
+companies:
+
+  # ======================= ACTIVE: TEXAS EMPLOYERS =======================
+  # Workday sites, each read off the company's own careers URL. These are the
+  # highest-yield entries for a Texas-only search.
+
+  - {name: AT&T, slug: att, industry: corporate, source: workday,
+     host: att.wd1.myworkdayjobs.com, tenant: att, site: ATTGeneral}
+  # Dell's Workday board is empty - they moved to Oracle Recruiting Cloud.
+  # Big Round Rock / Austin presence, and this API returns descriptions and a
+  # real posting end date, so deadlines actually work here.
+  - {name: Dell Technologies, slug: dell, industry: corporate, source: oracle,
+     host: enterpriseplatform.dell.com, site_number: CX_1001, site_path: careers}
+  # Toyota is on the wd503 data center, not wd5.
+  - {name: Toyota North America, slug: toyota, industry: corporate, source: workday,
+     host: toyota.wd503.myworkdayjobs.com, tenant: toyota, site: TMNA}
+  - {name: Sysco, slug: sysco, industry: corporate, source: workday,
+     host: sysco.wd5.myworkdayjobs.com, tenant: sysco, site: syscocareers}
+  - {name: USAA, slug: usaa, industry: corporate, source: workday,
+     host: usaa.wd1.myworkdayjobs.com, tenant: usaa, site: USAAJOBSWD}
+  # Southlake, TX - travel technology, heavy analytics function.
+  - {name: Sabre, slug: sabre, industry: corporate, source: workday,
+     host: sabre.wd1.myworkdayjobs.com, tenant: sabre, site: SabreJobs}
+  # Irving, TX - their careers site has a "Business & Strategy" category.
+  - {name: McKesson, slug: mckesson, industry: corporate, source: workday,
+     host: mckesson.wd3.myworkdayjobs.com, tenant: mckesson, site: External_Careers}
+  # Irving, TX
+  - {name: Kimberly-Clark, slug: kimberlyclark, industry: corporate, source: workday,
+     host: kimberlyclark.wd1.myworkdayjobs.com, tenant: kimberlyclark, site: GLOBAL}
+
+  - {name: Chevron, slug: chevron, industry: energy, source: workday,
+     host: chevron.wd5.myworkdayjobs.com, tenant: chevron, site: jobs}
+  # Chevron runs a separate campus/new-grad board - worth its own entry given
+  # your May 2027 graduation.
+  - {name: Chevron (University), slug: chevron-university, industry: energy, source: workday,
+     host: chevron.wd5.myworkdayjobs.com, tenant: chevron, site: University}
+  - {name: ConocoPhillips, slug: conocophillips, industry: energy, source: workday,
+     host: conocophillips.wd1.myworkdayjobs.com, tenant: conocophillips, site: eQuest}
+  - {name: Vistra, slug: vistra, industry: energy, source: workday,
+     host: vst.wd5.myworkdayjobs.com, tenant: vst, site: vistra_careers}
+  # Houston, TX
+  - {name: Baker Hughes, slug: bakerhughes, industry: energy, source: workday,
+     host: bakerhughes.wd5.myworkdayjobs.com, tenant: bakerhughes, site: BakerHughes}
+
+  # ===================== ACTIVE: SPORTS & ENTERTAINMENT =====================
+  # TeamWork Online is an aggregator: this one entry pulls postings from
+  # hundreds of teams, leagues, and venues, each keeping its own name.
+  #   career_levels  97 Intern, 98 Entry Level, 99 Manager,
+  #                  100 Director, 101 Senior, 102 Part Time
+  - name: TeamWork Online
+    slug: teamworkonline
+    industry: sports
+    source: teamworkonline
+    career_levels: [98]
+    max_pages: 5
+    queries:
+      - analytics
+      - business intelligence
+      - data analyst
+      - data science
+      - strategy
+      - insights
+      - research
+
+  - {name: FanDuel,       slug: fanduel,      industry: sports, source: greenhouse, token: fanduel}
+  - {name: Genius Sports, slug: geniussports, industry: sports, source: greenhouse, token: geniussports}
+  - {name: Hudl,          slug: hudl,         industry: sports, source: greenhouse, token: hudl}
+  - {name: SeatGeek,      slug: seatgeek,     industry: sports, source: greenhouse, token: seatgeek}
+  - {name: StubHub,       slug: stubhub,      industry: sports, source: greenhouse, token: stubhubinc}
+  - {name: Fanatics,      slug: fanatics,     industry: sports, source: greenhouse, token: fanaticsinc}
+  - {name: Peloton,       slug: peloton,      industry: sports, source: greenhouse, token: peloton}
+  - {name: Sportradar,    slug: sportradar,   industry: sports, source: smartrecruiters, token: Sportradar}
+
+  - {name: Roblox,      slug: roblox,    industry: entertainment, source: greenhouse, token: roblox}
+  - {name: Riot Games,  slug: riotgames, industry: entertainment, source: greenhouse, token: riotgames}
+  - {name: Epic Games,  slug: epicgames, industry: entertainment, source: greenhouse, token: epicgames}
+  - {name: Discord,     slug: discord,   industry: entertainment, source: greenhouse, token: discord}
+  - {name: Spotify,     slug: spotify,   industry: entertainment, source: lever,      token: spotify}
+  # Ubisoft's SmartRecruiters board answers but lists nothing under any slug
+  # variant - they have moved somewhere else. Disabled until tracked down.
+  - {name: Ubisoft,     slug: ubisoft,   industry: entertainment, source: smartrecruiters, token: Ubisoft, enabled: false}
+
+  # ========================== ACTIVE: RETAIL & AI ==========================
+  - {name: Instacart, slug: instacart, industry: retail, source: greenhouse, token: instacart}
+  - {name: Glossier,  slug: glossier,  industry: retail, source: greenhouse, token: glossier}
+
+  - {name: Anthropic,  slug: anthropic,  industry: ai, source: greenhouse, token: anthropic}
+  - {name: Databricks, slug: databricks, industry: ai, source: greenhouse, token: databricks}
+  - {name: OpenAI,     slug: openai,     industry: ai, source: ashby,      token: openai}
+
+  # =========================================================================
+  # UNVERIFIED - all disabled. Each of these either changed board, uses a
+  # custom careers site, or could not be confirmed. Fix the entry, flip
+  # `enabled: true`, and re-run validate_boards.py.
+  #
+  # For Workday: open the careers page and read the URL —
+  #   https://nike.wd1.myworkdayjobs.com/en-US/nike
+  #           └── host ──────────────────┘        └site┘   tenant = "nike"
+  # =========================================================================
+
+  # -- Boards that moved or renamed (token wrong; try validate --fix first) --
+  - {name: DraftKings,    slug: draftkings,  industry: sports, source: greenhouse, token: draftkings,  enabled: false}
+  - {name: Teamworks,     slug: teamworks,   industry: sports, source: greenhouse, token: teamworks,   enabled: false}
+  - {name: DoorDash,      slug: doordash,    industry: retail, source: greenhouse, token: doordash,    enabled: false}
+  - {name: Warby Parker,  slug: warbyparker, industry: retail, source: greenhouse, token: warbyparker, enabled: false}
+  - {name: Allbirds,      slug: allbirds,    industry: retail, source: greenhouse, token: allbirds,    enabled: false}
+  - {name: Etsy,          slug: etsy,        industry: retail, source: greenhouse, token: etsy,        enabled: false}
+  - {name: Wayfair,       slug: wayfair,     industry: retail, source: greenhouse, token: wayfair,     enabled: false}
+  - {name: Scale AI,      slug: scaleai,     industry: ai,     source: ashby,      token: scaleai,     enabled: false}
+  - {name: Perplexity,    slug: perplexity,  industry: ai,     source: ashby,      token: perplexity-ai, enabled: false}
+
+  # -- Consulting: these run custom or gated career sites, not standard ATS --
+  # Analysis Group, Cornerstone Research, Slalom, ZS Associates, Deloitte,
+  # McKinsey, BCG, Bain, and Accenture all need either a hand-written source
+  # module or manual checking. Their Dallas/Houston/Austin postings are worth
+  # tracking by hand until then.
+  - {name: Analysis Group,       slug: analysisgroup, industry: consulting, source: greenhouse, token: analysisgroup,       enabled: false}
+  - {name: Cornerstone Research, slug: cornerstone,   industry: consulting, source: greenhouse, token: cornerstoneresearch, enabled: false}
+  - {name: Slalom,               slug: slalom,        industry: consulting, source: greenhouse, token: slalomconsulting,    enabled: false}
+
+  # -- Workday entries needing host/tenant/site confirmed --
+  - {name: Electronic Arts, slug: ea, industry: entertainment, source: workday, enabled: false,
+     host: ea.wd3.myworkdayjobs.com, tenant: ea, site: EACareers}          # big Austin studio
+  - {name: The Walt Disney Company, slug: disney, industry: entertainment, source: workday, enabled: false,
+     host: disney.wd5.myworkdayjobs.com, tenant: disney, site: disneycareer}
+  - {name: Warner Bros. Discovery, slug: wbd, industry: entertainment, source: workday, enabled: false,
+     host: wbd.wd5.myworkdayjobs.com, tenant: wbd, site: global}
+  - {name: NBCUniversal, slug: nbcuniversal, industry: entertainment, source: workday, enabled: false,
+     host: nbcuni.wd5.myworkdayjobs.com, tenant: nbcuni, site: nbcunicareers}
+  - {name: Live Nation, slug: livenation, industry: entertainment, source: workday, enabled: false,
+     host: livenation.wd1.myworkdayjobs.com, tenant: livenation, site: External}
+  - {name: Target, slug: target, industry: retail, source: workday, enabled: false,
+     host: target.wd5.myworkdayjobs.com, tenant: target, site: targetcareers}
+  - {name: Walmart, slug: walmart, industry: retail, source: workday, enabled: false,
+     host: walmart.wd5.myworkdayjobs.com, tenant: walmart, site: WalmartExternal}
+  - {name: Chewy, slug: chewy, industry: retail, source: workday, enabled: false,
+     host: chewy.wd5.myworkdayjobs.com, tenant: chewy, site: chewy}
+  - {name: Best Buy, slug: bestbuy, industry: retail, source: workday, enabled: false,
+     host: bestbuy.wd5.myworkdayjobs.com, tenant: bestbuy, site: bestbuy}
+  - {name: Nike, slug: nike, industry: sports, source: workday, enabled: false,
+     host: nike.wd1.myworkdayjobs.com, tenant: nike, site: nike}
+
+  # -- Texas employers on custom (non-Workday) career sites --
+  # These need a dedicated source module or manual checking:
+  #   H-E-B (careers.heb.com, Phenom), Frito-Lay / PepsiCo (pepsicojobs.com),
+  #   Charles Schwab (schwabjobs.com), American Airlines (jobs.aa.com),
+  #   ExxonMobil (SuccessFactors), Halliburton (jobs.halliburton.com),
+  #   Southwest Airlines, Texas Instruments.
+  #
+  # Searched for but could not confirm a standard board: Occidental
+  # Petroleum, Waste Management, Fluor, Jacobs, CBRE. Worth a second look
+  # by opening each careers page and watching the network tab.

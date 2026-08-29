@@ -1,0 +1,8 @@
+requests>=2.31
+PyYAML>=6.0
+beautifulsoup4>=4.12    # HTML parsing for the TeamWork Online source
+Jinja2>=3.1
+Flask>=3.0
+gunicorn>=21.2
+# Optional: only needed for the Claude classification pass
+anthropic>=0.39

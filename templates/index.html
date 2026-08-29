@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --panel: #ffffff; --ink: #1a1a19; --muted: #6b6a66;
+    --line: #e5e2dc; --accent: #1f5c4d; --accent-soft: #e8f1ee;
+    --new: #8a5a00; --new-soft: #fdf3e0; --closed: #8a8781;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181a; --panel: #1e2124; --ink: #e9e7e3; --muted: #9a9891;
+      --line: #2e3236; --accent: #7fd1bb; --accent-soft: #1f3c36;
+      --new: #e0b062; --new-soft: #3a2f1c; --closed: #6f6d68;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  header p.sub { margin: 0 0 18px; color: var(--muted); max-width: 62ch; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 20px; padding: 14px 0 18px;
+           border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); text-transform: uppercase;
+               letter-spacing: .07em; }
+
+  .controls { display: grid; gap: 10px; margin: 18px 0 8px;
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .controls input, .controls select {
+    width: 100%; padding: 9px 10px; font: inherit; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .controls input:focus, .controls select:focus {
+    outline: 2px solid var(--accent); outline-offset: -1px;
+  }
+  #q { grid-column: 1 / -1; }
+  @media (min-width: 720px) { #q { grid-column: span 2; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+          border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent);
+          border-color: var(--accent); font-weight: 600; }
+
+  .meta { display: flex; justify-content: space-between; align-items: baseline;
+          margin: 16px 0 8px; color: var(--muted); font-size: 13px; gap: 12px; }
+  .meta button { background: none; border: 0; color: var(--accent); cursor: pointer;
+                 font: inherit; text-decoration: underline; padding: 0; }
+
+  ul.list { list-style: none; margin: 0; padding: 0;
+            border: 1px solid var(--line); border-radius: var(--radius);
+            overflow: hidden; background: var(--panel); }
+  li.row { display: grid; gap: 4px 14px; padding: 13px 16px;
+           border-bottom: 1px solid var(--line);
+           grid-template-columns: 1fr auto; align-items: start; }
+  li.row:last-child { border-bottom: 0; }
+  li.row.closed { opacity: .55; }
+  .row .main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .row a.t { color: inherit; text-decoration: none; font-weight: 590; }
+  .row a.t:hover { color: var(--accent); text-decoration: underline; }
+  .row .co { color: var(--muted); font-size: 13px; }
+  .row .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+               grid-column: 2; grid-row: 1; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+         background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.new { background: var(--new-soft); color: var(--new); }
+  .tag.plain { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .tag.closed { background: transparent; color: var(--closed); border: 1px solid var(--line); }
+  @media (max-width: 600px) {
+    li.row { grid-template-columns: 1fr; }
+    .row .main, .row .tags { grid-column: 1; }
+    .row .tags { grid-row: 2; justify-content: flex-start; }
+  }
+
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+
+  details.elsewhere { margin-top: 22px; }
+  details.elsewhere > summary {
+    cursor: pointer; color: var(--muted); font-size: 13px; padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  details.elsewhere > summary::marker { color: var(--muted); }
+  details.elsewhere .note { color: var(--muted); font-size: 12.5px;
+                            margin: 2px 0 10px; max-width: 62ch; }
+  .tag.tx { background: transparent; color: var(--muted);
+            border: 1px solid var(--line); }
+  .tag.cycle { background: var(--accent-soft); color: var(--accent); }
+  .tag.due { background: var(--new-soft); color: var(--new); }
+  .tag.due.soon { background: #fbe4e4; color: #9a2b2b; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tag.due.soon { background: #3d2020; color: #f0a3a3; }
+  }
+  .row .also { color: var(--muted); font-size: 12px; }
+  footer .health { padding: 9px 11px; border: 1px solid var(--line);
+                   border-radius: var(--radius); background: var(--panel); }
+  footer .badsource { color: var(--ink); }
+  footer code { font-size: 12px; }
+  footer { margin-top: 34px; color: var(--muted); font-size: 13px;
+           border-top: 1px solid var(--line); padding-top: 16px; }
+  footer p { margin: 0 0 8px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>{{ title }}</h1>
+    <p class="sub">{{ subtitle }}</p>
+    <div class="stats">
+      <div class="stat"><b>{{ "{:,}".format(stats.target) }}</b><span>Texas roles</span></div>
+      <div class="stat"><b>{{ stats.companies }}</b><span>companies</span></div>
+      <div class="stat"><b>{{ stats.next_cycle }}</b><span>2027 programs</span></div>
+      <div class="stat"><b>{{ "{:,}".format(stats.scanned) }}</b><span>postings scanned</span></div>
+      <div class="stat"><b>{{ generated_at }}</b><span>last refresh</span></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search title, company, or location…" autocomplete="off">
+    <select id="f-industry"><option value="">All industries</option>
+      {% for i in facets.industries %}<option>{{ i }}</option>{% endfor %}</select>
+    <select id="f-family"><option value="">All role types</option>
+      {% for f in facets.families %}<option>{{ f }}</option>{% endfor %}</select>
+    <select id="f-location"><option value="">All metros</option>
+      {% for l in facets.locations %}<option>{{ l }}</option>{% endfor %}</select>
+    <select id="f-timing">
+      <option value="">Now and 2027</option>
+      <option value="now">Hiring now</option>
+      <option value="next_cycle">2027 start / new-grad program</option>
+    </select>
+    <select id="f-company"><option value="">All companies</option>
+      {% for c in facets.companies %}<option>{{ c }}</option>{% endfor %}</select>
+    <select id="f-sort">
+      <option value="new">Newest first</option>
+      <option value="deadline">Closing soonest</option>
+      <option value="company">By company</option>
+      <option value="title">By title</option>
+    </select>
+  </div>
+
+  <div class="chips">
+    <button class="chip" id="chip-open" aria-pressed="true">Open only</button>
+    <button class="chip" id="chip-new" aria-pressed="false">Added this week</button>
+  </div>
+
+  <div class="meta">
+    <span id="count"></span>
+    <button id="reset">Reset filters</button>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>No Texas roles match these filters.</div>
+
+  <details class="elsewhere" id="maybe">
+    <summary><span id="maybe-count"></span></summary>
+    <p class="note">In your metros and the right kind of role, but the posting
+    never says what experience level it wants — so these could be entry-level
+    or could be for someone with ten years in. Worth a skim.</p>
+    <ul class="list" id="list-maybe"></ul>
+  </details>
+
+  <details class="elsewhere" id="elsewhere">
+    <summary><span id="elsewhere-count"></span></summary>
+    <p class="note">Roles outside Dallas–Fort Worth, Austin, and Houston — including
+    remote listings. Kept for reference, not part of the main search.</p>
+    <ul class="list" id="list-elsewhere"></ul>
+  </details>
+
+  <footer>
+    {% if health.problems %}
+    <p class="health"><strong>Heads up:</strong>
+      {{ health.ok }} of {{ health.checked }} sources reported in on the last
+      refresh. These did not, so anything they list is missing from the board:
+      {% for p in health.problems %}<span class="badsource">{{ p.name }}{% if p.state == 'empty' %} (returned nothing){% endif %}</span>{% if not loop.last %}, {% endif %}{% endfor %}.
+      Run <code>python scripts/validate_boards.py</code> to see why.</p>
+    {% elif health.checked %}
+    <p class="health">All {{ health.checked }} sources reported in on the last refresh.</p>
+    {% endif %}
+    <p><strong>How this works.</strong> Postings are pulled automatically from each
+    company's own public careers board, then sorted into role types and
+    experience levels by keyword rules (with an optional assist from Claude on
+    ambiguous ones). The main list is Dallas–Fort Worth, Austin, and Houston;
+    a role tagged <em>2027 start</em> is a new-grad program recruiting ahead
+    rather than an immediate opening. The process is automated and imperfect —
+    titles get miscategorized, dates get missed, and boards go stale between
+    refreshes.</p>
+    <p>This is an independent, personal project and is not affiliated with any
+    company listed. Always apply on the company's own posting, and treat it as
+    the authoritative source on requirements and deadlines.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {{ data_json|safe }};
+const $ = (id) => document.getElementById(id);
+const els = {
+  q: $('q'), industry: $('f-industry'), family: $('f-family'),
+  location: $('f-location'), company: $('f-company'), sort: $('f-sort'),
+  timing: $('f-timing'),
+  openOnly: $('chip-open'), newOnly: $('chip-new'),
+  list: $('list'), count: $('count'), empty: $('empty'), reset: $('reset'),
+  elsewhere: $('elsewhere'), elsewhereList: $('list-elsewhere'),
+  elsewhereCount: $('elsewhere-count'),
+  maybe: $('maybe'), maybeList: $('list-maybe'), maybeCount: $('maybe-count'),
+};
+
+function state() {
+  return {
+    q: els.q.value.trim().toLowerCase(),
+    industry: els.industry.value,
+    family: els.family.value,
+    location: els.location.value,
+    company: els.company.value,
+    timing: els.timing.value,
+    sort: els.sort.value,
+    openOnly: els.openOnly.getAttribute('aria-pressed') === 'true',
+    newOnly: els.newOnly.getAttribute('aria-pressed') === 'true',
+  };
+}
+
+function matches(p, s, isElsewhere) {
+  if (s.openOnly && p.status !== 'open') return false;
+  if (s.newOnly && !p.is_new) return false;
+  if (s.industry && p.industry_label !== s.industry) return false;
+  if (s.family && p.role_family !== s.family) return false;
+  // The metro filter only lists target metros, so it can't apply to the
+  // elsewhere section without emptying it.
+  if (s.location && !isElsewhere && p.location_bucket !== s.location) return false;
+  if (s.timing && p.timing !== s.timing) return false;
+  if (s.company && p.company !== s.company) return false;
+  if (s.q) {
+    const hay = (p.title + ' ' + p.company + ' ' + p.location + ' ' +
+                 p.role_family + ' ' + (p.department || '')).toLowerCase();
+    if (!s.q.split(/\s+/).every(t => hay.includes(t))) return false;
+  }
+  return true;
+}
+
+const SORTS = {
+  new: (a, b) => b.first_seen.localeCompare(a.first_seen) ||
+                 a.company.localeCompare(b.company),
+  company: (a, b) => a.company.localeCompare(b.company) ||
+                     a.title.localeCompare(b.title),
+  title: (a, b) => a.title.localeCompare(b.title),
+  // Roles with a stated deadline first, soonest at the top; everything
+  // undated keeps newest-first order below them.
+  deadline: (a, b) => {
+    const av = a.deadline || '￿', bv = b.deadline || '￿';
+    return av.localeCompare(bv) || b.first_seen.localeCompare(a.first_seen);
+  },
+};
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function row(p) {
+  const tags = [];
+  if (p.status !== 'open') tags.push('<span class="tag closed">closed</span>');
+  else if (p.is_new) tags.push('<span class="tag new">new</span>');
+  if (p.timing === 'next_cycle') tags.push('<span class="tag cycle">2027 start</span>');
+  if (p.deadline_label) {
+    const soon = p.closes_in !== null && p.closes_in <= 14;
+    const txt = p.closes_in !== null && p.closes_in < 0
+      ? `closed ${esc(p.deadline_label)}`
+      : `closes ${esc(p.deadline_label)}`;
+    tags.push(`<span class="tag due${soon ? ' soon' : ''}">${txt}</span>`);
+  }
+  if (p.tier !== 'target') tags.push(`<span class="tag tx">${esc(p.location_bucket)}</span>`);
+  tags.push(`<span class="tag">${esc(p.role_family)}</span>`);
+  tags.push(`<span class="tag plain">${esc(p.industry_label)}</span>`);
+  return `<li class="row${p.status === 'open' ? '' : ' closed'}">
+    <div class="main">
+      <a class="t" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
+      <div class="co">${esc(p.company)} · ${esc(p.location || p.location_bucket)}</div>
+      ${(p.also_on && p.also_on.length)
+        ? `<div class="also">also listed on ${p.also_on.map(esc).join(', ')}</div>` : ''}
+    </div>
+    <div class="tags">${tags.join('')}</div>
+  </li>`;
+}
+
+// Other-Texas roles sort above out-of-state ones in the elsewhere section.
+const TIER_RANK = {other_texas: 0, outside: 1};
+
+const isMain = (p) => p.tier === 'target' && p.confidence === 'confident';
+const isMaybe = (p) => p.tier === 'target' && p.confidence === 'borderline';
+
+function draw() {
+  const s = state();
+  const target = DATA.filter(p => isMain(p) && matches(p, s, false))
+                     .sort(SORTS[s.sort]);
+  const maybe = DATA.filter(p => isMaybe(p) && matches(p, s, false))
+                    .sort(SORTS[s.sort]);
+  const elsewhere = DATA.filter(p => p.tier !== 'target' && matches(p, s, true))
+                        .sort((a, b) => (TIER_RANK[a.tier] - TIER_RANK[b.tier]) ||
+                                        SORTS[s.sort](a, b));
+
+  els.list.innerHTML = target.map(row).join('');
+  els.empty.hidden = target.length > 0;
+  els.list.hidden = target.length === 0;
+  const total = DATA.filter(isMain).length;
+  els.count.textContent =
+    `${target.length.toLocaleString()} of ${total.toLocaleString()} Texas roles`;
+
+  els.maybeList.innerHTML = maybe.map(row).join('');
+  els.maybe.hidden = maybe.length === 0;
+  els.maybeCount.textContent =
+    `${maybe.length.toLocaleString()} more where the experience level is unclear`;
+
+  els.elsewhereList.innerHTML = elsewhere.map(row).join('');
+  els.elsewhere.hidden = elsewhere.length === 0;
+  els.elsewhereCount.textContent =
+    `${elsewhere.length.toLocaleString()} more outside your metros`;
+}
+
+['q','industry','family','location','company','timing','sort'].forEach(k => {
+  els[k].addEventListener('input', draw);
+});
+[els.openOnly, els.newOnly].forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.setAttribute('aria-pressed',
+      btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    draw();
+  });
+});
+els.reset.addEventListener('click', () => {
+  els.q.value = '';
+  ['industry','family','location','company','timing'].forEach(k => els[k].value = '');
+  els.sort.value = 'new';
+  els.openOnly.setAttribute('aria-pressed', 'true');
+  els.newOnly.setAttribute('aria-pressed', 'false');
+  draw();
+});
+
+draw();
+</script>
+</body>
+</html>

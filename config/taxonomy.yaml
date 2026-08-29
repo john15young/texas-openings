@@ -1,0 +1,229 @@
+# Classification rules. Edit this file to tune the board without touching code.
+# Matching is case-insensitive; each entry is a regex fragment matched as a
+# whole word/phrase against the title (and, where noted, the description).
+
+scope:
+  # Only these seniorities and hire types end up on the board.
+  allowed_seniority: [entry]
+  allowed_hire_types: [full_time]
+  # Max years-of-experience a posting may ask for and still count as entry.
+  max_years_experience: 3
+
+role_families:
+  # Order matters: the first family with a title hit wins.
+  - name: Business Intelligence
+    title_any:
+      - business intelligence
+      - \bbi\b (analyst|developer|engineer)
+      - analytics engineer
+      - reporting analyst
+      - data visualization
+      - tableau
+      - power ?bi
+      - looker
+
+  - name: Data & Analytics
+    # Titles that mention strategy belong to the Strategy family below, even
+    # when they also say "operations analyst" or similar.
+    #
+    # The rest are false positives the word "data" drags in: a data *center*
+    # operations analyst racks servers, and none of these are analytics roles.
+    title_not_any:
+      - strateg
+      - data cent(er|re)
+      - data entry
+      - (network|noc|systems?|security) operations
+      - (help|service) desk
+      - desktop support
+      - field (service|technician)
+      - data (privacy|governance officer)
+      - master data
+    title_any:
+      - data analyst
+      - data scientist
+      - data science
+      - analytics analyst
+      - (marketing|product|commercial|customer|pricing|supply chain|merchandising|revenue|growth|media|audience|fan|player|game) analytics
+      - (business|insights?|quantitative|research|reporting|performance|category|operations|ecommerce|e-commerce|digital) analyst
+      - analytics (associate|specialist)
+      - decision scien
+      - quantitative research
+      # Sports teams label a lot of entry analytics work "coordinator"
+      - \b(data|analytics|insight|reporting|intelligence)\b[^,]*\b(coordinator|specialist)\b
+      - \b(coordinator|specialist)\b[ ,–-]+.*\b(data|analytic|insight|reporting|research)
+      # Inverted titles: "Analyst, Fan Insights" / "Associate, Pricing Analytics"
+      - \b(analyst|associate|scientist)\b[ ,–-]+.*\b(insight|analytic|data|reporting|research|performance|revenue|pricing|forecast|merchandis|supply chain|marketing|product|customer|audience|fan|media|growth|category|commercial|measurement)
+
+  - name: Strategy
+    title_any:
+      - strategy
+      - strategic (planning|initiatives|operations)
+      - business operations
+      - biz ?ops
+      - corporate development
+      - chief of staff
+      - (business|management|strategy) consultant
+      - (associate|business analyst) consultant
+      - generalist consultant
+      - consulting (analyst|associate)
+      - business analyst
+    # Extra patterns that only apply at companies in these industries.
+    # Consulting firms post bare "Analyst" / "Associate" titles for exactly
+    # the generalist roles this board is looking for.
+    industry_title_any:
+      consulting:
+        - ^analyst\b
+        - \banalyst\b
+        - ^associate\b
+        - \bconsultant\b
+
+  - name: AI / ML
+    title_any:
+      - machine learning
+      - \bml\b (engineer|scientist|analyst)
+      - \bai\b (engineer|analyst|scientist|specialist|associate|resident)
+      - artificial intelligence
+      - applied scientist
+      - research scientist
+      - deep learning
+      - nlp
+      - computer vision
+      - generative ai
+
+  - name: Data Engineering
+    # Off by default in config/companies.yaml -> settings.families
+    title_any:
+      - data engineer
+      - analytics platform engineer
+      - data platform engineer
+
+# A posting whose title matches none of the families above is dropped before
+# any expensive work happens.
+
+seniority:
+  # If any of these hit the TITLE, the posting is not entry level. Checked first.
+  senior_title_any:
+    - \bsenior\b
+    - \bsr\.?\b
+    - \bstaff\b
+    - \bprincipal\b
+    - \blead\b
+    - \bmanager\b
+    - \bdirector\b
+    - \bhead of\b
+    - \bvp\b
+    - vice president
+    # "Executive" is a seniority marker, except where it names the subject
+    # matter: "Executive Compensation Analyst" is a comp role, not a VP.
+    - \bexecutive\b(?!\s+(compensation|comp\b|pay|rewards|search|assistant))
+    - \bii+\b            # Analyst II, III
+    - \b(2|3|4|5)\b$     # "Data Analyst 3"
+    - architect
+    - fellow
+    - distinguished
+
+  # Positive entry-level signals in the title.
+  entry_title_any:
+    - \bjunior\b
+    - \bjr\.?\b
+    - \bentry[ -]level\b
+    - \bassociate\b
+    - \bnew grad(uate)?\b
+    - \b(university|campus|college) (hire|grad|program|recruiting)\b
+    - \bearly career\b
+    - \bgraduate (program|analyst|scheme|development)\b
+    - \brotational\b
+    # Bare "Analyst" is an entry signal by this point: senior_title_any has
+    # already removed Senior/Lead/Manager/Director/II+ titles above.
+    - \banalyst\b
+    - \b(analyst|associate) (program|development program)\b
+    - \bi\b$              # "Data Analyst I"
+    - \b2026\b
+    - \b2027\b
+
+  # Entry signals in the DESCRIPTION, used when the title is ambiguous.
+  entry_body_any:
+    - recent (college |university )?grad
+    - graduating (in|by) (december |may |spring |fall )?20\d\d
+    - 0-2 years
+    - 0-1 years
+    - 1-2 years
+    - 1-3 years
+    - 2-3 years
+    - no prior experience
+    - entry[ -]level
+    - bachelor'?s degree (is )?(required|expected)
+    - early in (your|their) career
+
+  # Any of these in the description disqualify a posting as entry level.
+  senior_body_any:
+    - (5|6|7|8|9|10|12|15)\+? years
+    - (five|six|seven|eight|ten) or more years
+    - minimum of (5|6|7|8|10) years
+    - proven track record of leading
+    - manage a team of
+
+internship:
+  title_any:
+    - \bintern\b
+    - \binternship\b
+    - \bco-?op\b
+    - \bsummer (analyst|associate|program)\b
+    - \bapprentice(ship)?\b
+
+# ---------------------------------------------------------------------------
+# Locations. Three tiers, checked in order: a posting lands in the first
+# bucket whose fragment appears in its location string.
+#
+#   target       -> the metros you are actually targeting; these fill the
+#                   main list on the board
+#   other_texas  -> still Texas, but outside your target metros
+#   outside      -> everything else, including remote roles (you asked for
+#                   in-person, so remote is treated as out of area)
+#
+# Nothing is discarded on location — out-of-area roles are kept and rendered
+# in the collapsed section below the main list.
+# ---------------------------------------------------------------------------
+locations:
+  target:
+    - bucket: Dallas–Fort Worth
+      any: [dallas, fort worth, ft worth, plano, irving, frisco, arlington tx, richardson, addison, las colinas, grapevine, westlake, mckinney, denton, lewisville, coppell, southlake, allen tx, garland, carrollton, farmers branch]
+    - bucket: Austin
+      any: [austin, round rock, cedar park, georgetown tx, pflugerville, san marcos, kyle tx, leander]
+    - bucket: Houston
+      any: [houston, the woodlands, sugar land, katy, spring tx, pearland, baytown, conroe, stafford tx]
+
+  other_texas:
+    - bucket: San Antonio
+      any: [san antonio, new braunfels, schertz]
+    # The bare-state fragments cover the shapes different boards use:
+    # "Dallas, TX", "USA-TX-Irving", "US - TX - Houston", "Texas, United States".
+    - bucket: Elsewhere in Texas
+      any: [texas, ", tx", " tx ", "-tx-", "-tx ", " tx-", "(tx)", "tx,", el paso, lubbock, amarillo, corpus christi, waco, college station, bryan tx, mcallen, midland, odessa, laredo, abilene, tyler tx, killeen, temple tx, beaumont, galveston, wichita falls, san angelo]
+
+  outside:
+    # Remote is called out as its own bucket so you can see at a glance what
+    # you are passing on. Flip it into `other_texas` if you change your mind.
+    - bucket: Remote
+      any: [remote, work from home, wfh, virtual, anywhere, distributed]
+    - bucket: Outside Texas
+      any: []          # catch-all; anything unmatched lands here
+
+# ---------------------------------------------------------------------------
+# Start timing. You graduate May 2027, so the board separates roles hiring
+# right now from programs recruiting ahead for a 2027 start.
+# ---------------------------------------------------------------------------
+start_timing:
+  # Checked against title and description. First hit wins; default is "now".
+  next_cycle_any:
+    - \b2027\b
+    - summer 2027
+    - fall 2027
+    - class of 2027
+    - graduat\w* (in |by )?(the )?(spring |summer |may |december )?2027
+    - new grad(uate)? (program|rotation|cohort)
+    - (campus|university|college) (program|hire|recruiting|recruitment)
+    - (analyst|associate|leadership|rotational) development program
+    - \bldp\b
+    - start(ing)? (date )?(in )?(summer |fall |june |july |august )?2027
+    - anticipated start date.{0,30}2027

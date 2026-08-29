@@ -1,0 +1,52 @@
+# Render blueprint.
+#
+#   Render -> New -> Blueprint -> pick this repo.
+#
+# This creates one free web service. The server boots immediately and kicks off
+# a scrape in the background, so the health check passes right away instead of
+# waiting several minutes for the first refresh.
+#
+# Two things to know about the free plan:
+#
+#   * No persistent disk. The SQLite file resets on every deploy, so the
+#     "first seen" history and the "added this week" filter restart. To keep
+#     that history, move to a paid instance and uncomment the disk block.
+#   * Instances sleep when idle and boot again on the next visit. That is
+#     actually useful here: each cold start triggers a refresh (at most once
+#     every REFRESH_MIN_HOURS), so the board updates roughly when you come
+#     back to it.
+#
+# Want a fixed daily schedule instead? Render Cron Jobs are a paid feature.
+# The free alternative is any external scheduler (GitHub Actions, cron-job.org)
+# doing:
+#
+#   curl -X POST https://<your-service>.onrender.com/refresh \
+#        -H "X-Refresh-Token: <the REFRESH_TOKEN value from the dashboard>"
+
+services:
+  - type: web
+    name: texas-openings
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120 --workers 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: REFRESH_ON_BOOT
+        value: "true"
+      - key: REFRESH_MIN_HOURS
+        value: "6"
+      - key: REFRESH_TOKEN
+        generateValue: true       # used by the /refresh endpoint
+      - key: ANTHROPIC_API_KEY
+        sync: false               # optional; set in the dashboard to enable
+                                  # the Claude pass on borderline postings
+
+    # Paid plans only - keeps first-seen history across deploys.
+    # disk:
+    #   name: openings-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # (also set OPENINGS_DB=/var/data/openings.db)
